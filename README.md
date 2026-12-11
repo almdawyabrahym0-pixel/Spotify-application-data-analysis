@@ -24,7 +24,7 @@ The normalized datasets were uploaded into a relational environment where comple
 - `View_Songs_2025_Comprehensive`: Aggregates real-time charts by normalizing stream scales to absolute millions, calculating structural duration features, and clustering chart levels into distinct categories based on peak historical positions (`chart_performance_level`).
 
 ### 3. Business Intelligence & Dashboarding (Microsoft Excel)
-- **File Used:** `Final project.xlsx`
+- **File Used:** `Spotify_dashboard.xlsx`
 - **Execution:** Engineered an interactive corporate dashboard utilizing advanced aggregation formulas and cross-filtering slicers. The interface offers executives and stakeholders a fluid way to toggle metrics by region, primary music genre, release timelines, and standalone artistic profiles.
 
 ---
@@ -38,9 +38,9 @@ The normalized datasets were uploaded into a relational environment where comple
 ---
 
 ## Repository Structure
-- `Data/`: Contains original raw operational files alongside the engineered files (`top100_clean.csv`, `top50_artists_clean.csv`, `top50_songs_clean.csv`).
-- `Scripts/`: Houses the Python automated data preprocessing script and the comprehensive database views structured via SQL Server.
-- `Dashboard/`: Holds the interactive enterprise-ready BI reporting dashboard (`Final project.xlsx`).
+- `Data/`: Contains the original raw operational files (`spotify_alltime_top100_songs.csv`, `spotify_wrapped_2025_top50_artists.csv`, `spotify_wrapped_2025_top50_songs.csv`) alongside the engineered files (`top100_clean.csv`, `top50_artists_clean.csv`, `top50_songs_clean.csv`).
+- `Scripts/`: Houses the Python automated data preprocessing notebook (`spotify.ipynb`) and the comprehensive database views structured via SQL Server (`Spotify_Query.sql`).
+- `Dashboard/`: Holds the interactive enterprise-ready BI reporting dashboard (`Spotify_dashboard.xlsx`).
 
 ---
 **Developed by:** Eng. Ibrahim Hassan Ibrahim Al-Maadawi
