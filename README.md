@@ -3,7 +3,7 @@
 </p>
 
 <p align="center">
-  The all-time top 100 most-streamed songs set against the 2025 Wrapped top 50, compared on genre, geography and audio profile.
+  The all-time top 100 most-streamed songs set against the 2025 Wrapped top 50, compared on genre, geography, streams and explicit share.
 </p>
 
 <p align="center">
@@ -19,14 +19,16 @@
 
 ### What it answers
 
-- **Which genres hold the chart.** Pop takes 17 of the all-time top 100, Indie Pop 12, and Alternative Rock and Hip-Hop 7 each.
-- **Where the artists come from.** US artists hold 52 of the 100 tracks, the UK 18 and Canada 8, and the 2025 Wrapped top 50 skews the same way with 28 of 50 from the US.
+The web version opens on **All-time top 100**. The tabs switch the whole page between **All-time top 100**, **Wrapped 2025** and **Both**; every figure below is for the all-time top 100 unless the line says otherwise.
+
+- **Which genres hold the chart.** Pop takes 17 of the all-time top 100, Indie Pop 12, and Alt Rock and Hip-Hop 7 each.
+- **Where the artists come from.** US artists hold 52 of the 100 tracks, the UK 18 and Canada 8, and the 2025 Wrapped top 50 skews the same way, with 36 of 50 from the US.
 - **Who carries the volume.** Ed Sheeran's five top-100 tracks total 15.62 billion streams, and The Weeknd leads the 2025 artist list with 110.4 million monthly listeners.
-- **What a hit sounds like.** BPM, danceability, energy, valence and acousticness are compared against rank, release year and chart level.
+- **What a hit sounds like.** Tempo is the only audio field in the data: the all-time 100 run 62-191 BPM, median 107, with little tie to rank or year.
 
 ### How it was built
 
-`Scripts/spotify.ipynb` cleans the three raw files in `Data/` in pandas and exports `top100_clean.csv`, `top50_artists_clean.csv` and `top50_songs_clean.csv`; `Scripts/Spotify_Query.sql` builds the three SQL Server views with the engineered KPIs (`years_since_release`, `streams_per_year_index`, `loyalty_ratio`, `chart_performance_level`); `Dashboard/Spotify_dashboard.xlsx` is the Excel dashboard with slicers for region, genre and release timeline; `index.html` renders the web version.
+`Scripts/spotify.ipynb` cleans the three raw files in `Data/` in pandas and exports `top100_clean.csv`, `top50_artists_clean.csv` and `top50_songs_clean.csv`; `Scripts/Spotify_Query.sql` builds the three SQL Server views with the engineered KPIs (`years_since_release`, `streams_per_year_index`, `loyalty_ratio`, `chart_performance_level`); `Dashboard/Spotify_dashboard.xlsx` is the Excel dashboard with slicers for region, genre and release timeline; `index.html` renders the web version, with tabs for the all-time top 100, the 2025 Wrapped top 50 and a combined view.
 
 <p align="center">
   <a href="https://github.com/almdawyabrahym0-pixel/Spotify-application-data-analysis"><img src="https://img.shields.io/badge/Repository-121828?style=for-the-badge&logo=github&logoColor=white" alt="Repository" /></a>
