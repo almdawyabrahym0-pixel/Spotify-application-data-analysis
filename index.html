@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Spotify Listening Analysis</title>
+<script src="https://cdn.plot.ly/plotly-2.35.2.min.js" charset="utf-8"></script>
+<style>
+  :root{
+    --bg:#0a0d14; --card:#121828; --line:#1f2839; --text:#e9edf5; --muted:#98a2b6;
+    --accent:#e11d48; --bar:#33415c; --bar2:#5c6b85;
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{margin:0;background:var(--bg);color:var(--text);
+    font-family:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    -webkit-font-smoothing:antialiased;font-size:15px;line-height:1.5}
+  .wrap{max-width:1180px;margin:0 auto;padding:0 24px 48px}
+  header{padding:34px 0 0}
+  .hrow{display:flex;flex-wrap:wrap;gap:10px 24px;align-items:baseline;justify-content:space-between}
+  h1{font-size:28px;font-weight:600;margin:0;letter-spacing:-.015em}
+  .sub{font-size:14px;color:var(--muted);margin:6px 0 0;max-width:760px}
+  .src{font-size:14px;color:var(--text);text-decoration:none;border-bottom:1px solid var(--line);
+    padding-bottom:2px;white-space:nowrap}
+  .src:hover{border-color:var(--accent)}
+  .filters{display:flex;flex-wrap:wrap;align-items:center;gap:10px 22px;
+    margin:22px 0 16px;padding:13px 16px;background:var(--card);
+    border:1px solid var(--line);border-radius:14px}
+  .fgroup{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+  .flabel{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.07em;margin-right:2px}
+  .pill{font:inherit;font-size:13px;line-height:1.2;color:var(--muted);background:transparent;
+    border:1px solid var(--line);border-radius:999px;padding:5px 11px;cursor:pointer;
+    transition:border-color .12s,color .12s}
+  .pill:hover{color:var(--text);border-color:#2f3d54}
+  .pill.active{background:var(--accent);border-color:var(--accent);color:#fff}
+  .kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:16px}
+  .kpi{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;min-width:0}
+  .kpi .k{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.07em}
+  .kpi .v{font-size:24px;font-weight:600;margin-top:6px;font-variant-numeric:tabular-nums;letter-spacing:-.01em;overflow-wrap:anywhere}
+  .kpi .s{font-size:12px;color:var(--muted);margin-top:3px;overflow-wrap:anywhere}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 14px 6px;min-width:0}
+  .card h2{font-size:15px;font-weight:600;margin:0 0 2px}
+  .card .note{font-size:12px;color:var(--muted);margin:0 0 4px;min-height:18px}
+  .chart{width:100%;height:300px}
+  .span2{grid-column:1/-1}
+  footer code{overflow-wrap:anywhere}
+  footer{margin-top:20px;font-size:12px;color:var(--muted);line-height:1.7;max-width:900px}
+  footer b{color:#c3cbdb;font-weight:600}
+  @media (max-width:820px){
+    .grid{grid-template-columns:1fr}
+    .kpis{grid-template-columns:repeat(2,1fr)}
+    .chart{height:280px}
+    h1{font-size:26px}
+  }
+  @media (max-width:520px){
+    .wrap{padding:0 24px 36px}
+    header{padding-top:24px}
+    h1{font-size:23px}
+    .filters{gap:10px 16px;padding:12px}
+    .kpi .v{font-size:21px}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="hrow">
+      <div>
+        <h1>Spotify Listening Analysis</h1>
+        <p class="sub">The all-time top 100 most-streamed songs and the 2025 Wrapped top 50, compared on genre, geography, streams and explicit share.</p>
+      </div>
+      <a class="src" href="https://github.com/almdawyabrahym0-pixel/Spotify-application-data-analysis" target="_blank" rel="noopener">Source data &rarr;</a>
+    </div>
+  </header>
+
+  <div class="filters" id="filters"></div>
+
+  <div class="kpis">
+    <div class="kpi"><div class="k">Songs in view</div><div class="v" id="k1">&mdash;</div><div class="s" id="k1s">&nbsp;</div></div>
+    <div class="kpi"><div class="k">Streams in view</div><div class="v" id="k2">&mdash;</div><div class="s" id="k2s">&nbsp;</div></div>
+    <div class="kpi"><div class="k">Most-streamed artist</div><div class="v" id="k3">&mdash;</div><div class="s" id="k3s">&nbsp;</div></div>
+    <div class="kpi"><div class="k">Explicit share</div><div class="v" id="k4">&mdash;</div><div class="s" id="k4s">&nbsp;</div></div>
+  </div>
+
+  <div class="grid">
+    <div class="card">
+      <h2>Songs by genre family</h2>
+      <p class="note" id="n1">Genre families group the primary labels; Pop alone is 17 of the all-time 100.</p>
+      <div class="chart" id="c1"></div>
+    </div>
+    <div class="card">
+      <h2>How streams are spread</h2>
+      <p class="note" id="n2">Songs per half-billion-stream bucket, stacked by dataset.</p>
+      <div class="chart" id="c2"></div>
+    </div>
+    <div class="card">
+      <h2>Top 10 artists by streams</h2>
+      <p class="note" id="n3">Summed within the current filters.</p>
+      <div class="chart" id="c3"></div>
+    </div>
+    <div class="card">
+      <h2>Explicit share by genre</h2>
+      <p class="note" id="n4">Share of songs in each genre family flagged explicit.</p>
+      <div class="chart" id="c4"></div>
+    </div>
+    <div class="card span2">
+      <h2>Wrapped 2025 next to the all-time top 100</h2>
+      <p class="note" id="n5">Share of each dataset's songs by release decade. The dataset filter is not applied here; the other filters are.</p>
+      <div class="chart" id="c5" style="height:280px"></div>
+    </div>
+  </div>
+
+  <footer>
+    <b>Basis.</b> Built from <code>Data/top100_clean.csv</code> (100 songs, all-time most streamed), <code>Data/top50_songs_clean.csv</code> (50 songs, Wrapped 2025) and <code>Data/top50_artists_clean.csv</code> (50 artists, Wrapped 2025). The 150 song rows are embedded in the page as JSON; every chart and card is computed in the browser from those rows.
+    <br><b>Two different stream measures.</b> All-time figures are career totals in billions; Wrapped figures are 2025 streams only. They are never added into a like-for-like comparison, and the mixed totals only appear when the dataset filter is on All. Genre families group the primary genre labels (Pop includes Pop Rock, Synth-Pop, Pop Punk, R&amp;B/Pop and similar); exact-label counts in the all-time 100 are Pop 17, Indie Pop 12, Alt Rock 7, Hip-Hop 7. Country uses the recorded artist country label, so "USA/UK" counts as neither USA nor UK. These are descriptions of a public chart dataset, not evidence about what listeners do.
+  </footer>
+</div>
+
+<script id="data" type="application/json">{"meta":{"songs":150,"alltime":100,"wrapped":50,"alltime_streams":252.46,"wrapped_streams":46.47,"pop_exact_alltime":17,"usa_alltime":52,"uk_alltime":18,"ca_alltime":8},"datasets":["All-time top 100","Wrapped 2025 top 50"],"fields":["d","title","artist","streams","genre","gfam","country","explicit","rank","year","bpm"],"rows":[[0,"Blinding Lights","The Weeknd",5.26,"Synth-Pop","Synth-Pop","Canada",0,1,2019,171],[0,"Shape of You","Ed Sheeran",4.9,"Pop/Dancehall","Pop","UK",0,2,2017,96],[0,"Someone You Loved","Lewis Capaldi",4.05,"Pop","Pop","UK",0,3,2018,77],[0,"Sunflower","Post Malone & Swae Lee",3.98,"Hip-Hop/Pop","Hip-Hop/Rap","USA",0,4,2018,93],[0,"One Dance","Drake",3.92,"Afrobeats/Pop","Afrobeats","Canada",0,5,2016,100],[0,"Stay","The Kid LAROI & Justin Bieber",3.87,"Pop","Pop","Australia",1,6,2021,170],[0,"Believer","Imagine Dragons",3.76,"Alt Rock","Rock","USA",0,7,2017,125],[0,"Rockstar","Post Malone ft. 21 Savage",3.72,"Hip-Hop","Hip-Hop/Rap","USA",1,8,2017,159],[0,"Dance Monkey","Tones and I",3.69,"Pop","Pop","Australia",0,9,2019,98],[0,"Happier","Marshmello & Bastille",3.65,"EDM/Pop","Electronic","USA/UK",0,10,2018,100],[0,"Senorita","Shawn Mendes & Camila Cabello",3.62,"Latin Pop","Latin","Canada/Cuba",0,11,2019,117],[0,"Watermelon Sugar","Harry Styles",3.58,"Indie Pop","Indie Pop","UK",0,12,2019,95],[0,"Perfect","Ed Sheeran",3.55,"Pop/Folk","Folk/Acoustic","UK",0,13,2017,95],[0,"Levitating","Dua Lipa",3.52,"Nu-Disco","Electronic","UK",0,14,2020,103],[0,"Heat Waves","Glass Animals",3.4,"Indie Pop","Indie Pop","UK",0,15,2020,80],[0,"Bad Guy","Billie Eilish",3.37,"Electropop","Synth-Pop","USA",0,16,2019,135],[0,"Drivers License","Olivia Rodrigo",3.34,"Pop","Pop","USA",0,17,2021,73],[0,"Circles","Post Malone",3.31,"Pop Rap","Hip-Hop/Rap","USA",0,18,2019,121],[0,"Memories","Maroon 5",3.28,"Pop","Pop","USA",0,19,2019,91],[0,"Shallow","Lady Gaga & Bradley Cooper",3.25,"Pop/Country","Country","USA",0,20,2018,96],[0,"As It Was","Harry Styles",3.22,"Indie Pop","Indie Pop","UK",0,21,2022,174],[0,"Dynamite","BTS",3.19,"Pop/Funk","Pop","South Korea",0,22,2020,114],[0,"Flowers","Miley Cyrus",3.16,"Pop","Pop","USA",0,23,2023,118],[0,"Counting Stars","OneRepublic",3.14,"Pop Rock","Rock","USA",0,24,2013,122],[0,"Lucid Dreams","Juice WRLD",3.11,"Emo Rap","Hip-Hop/Rap","USA",1,25,2018,84],[0,"Closer","The Chainsmokers ft. Halsey",3.08,"EDM/Pop","Electronic","USA",1,26,2016,95],[0,"Calm Down","Rema & Selena Gomez",3.02,"Afrobeats/Pop","Afrobeats","Nigeria/USA",0,27,2022,106],[0,"Anti-Hero","Taylor Swift",2.99,"Indie Pop","Indie Pop","USA",0,28,2022,97],[0,"Save Your Tears","The Weeknd",2.88,"Synth-Pop","Synth-Pop","Canada",0,29,2020,118],[0,"Die For You","The Weeknd",2.86,"R&B","R&B/Soul","Canada",0,30,2016,95],[0,"Lovely","Billie Eilish & Khalid",2.84,"Indie Pop","Indie Pop","USA",0,31,2018,95],[0,"Uptown Funk","Mark Ronson ft. Bruno Mars",2.53,"Funk/Pop","Pop","USA",0,32,2014,115],[0,"Sweater Weather","The Neighbourhood",2.47,"Indie Rock","Rock","USA",0,33,2013,124],[0,"Cruel Summer","Taylor Swift",2.72,"Synth-Pop","Synth-Pop","USA",0,34,2019,170],[0,"Despacito","Luis Fonsi ft. Daddy Yankee",2.15,"Reggaeton","Latin","Puerto Rico",0,35,2017,178],[0,"Havana","Camila Cabello ft. Young Thug",2.13,"Latin Pop","Latin","Cuba/USA",0,36,2017,105],[0,"Easy On Me","Adele",2.02,"Pop/Soul","R&B/Soul","UK",0,37,2021,62],[0,"Lose Yourself","Eminem",1.95,"Hip-Hop","Hip-Hop/Rap","USA",1,38,2002,171],[0,"Numb","Linkin Park",1.82,"Alt Rock","Rock","USA",0,39,2003,118],[0,"Smells Like Teen Spirit","Nirvana",1.8,"Grunge","Rock","USA",0,40,1991,117],[0,"Espresso","Sabrina Carpenter",1.76,"Pop","Pop","USA",0,41,2024,104],[0,"Radioactive","Imagine Dragons",1.74,"Alt Rock","Rock","USA",0,42,2012,136],[0,"Running Up That Hill","Kate Bush",1.52,"Art Pop","Pop","UK",0,43,1985,112],[0,"Not Like Us","Kendrick Lamar",1.5,"Hip-Hop","Hip-Hop/Rap","USA",1,44,2024,101],[0,"good 4 u","Olivia Rodrigo",1.48,"Pop Punk","Pop","USA",0,45,2021,166],[0,"All I Want for Christmas Is You","Mariah Carey",2.76,"Holiday Pop","Pop","USA",0,46,1994,150],[0,"Starboy","The Weeknd ft. Daft Punk",2.62,"Synth-Pop","Synth-Pop","Canada",1,47,2016,186],[0,"goosebumps","Travis Scott",2.59,"Hip-Hop","Hip-Hop/Rap","USA",1,48,2016,130],[0,"7 rings","Ariana Grande",2.56,"Trap Pop","Pop","USA",1,49,2019,140],[0,"Die With A Smile","Lady Gaga & Bruno Mars",1.84,"Pop","Pop","USA",0,50,2024,120],[0,"Peaches","Justin Bieber",1.6,"R&B/Pop","R&B/Soul","Canada",0,51,2021,90],[0,"Falling","Harry Styles",2.4,"Pop Rock","Rock","UK",0,52,2019,88],[0,"Thunder","Imagine Dragons",3.49,"Alt Rock","Rock","USA",0,53,2017,168],[0,"Bad Habits","Ed Sheeran",1.62,"Synth-Pop","Synth-Pop","UK",0,54,2021,126],[0,"Butter","BTS",1.6,"Funk/Pop","Pop","South Korea",0,55,2021,110],[0,"Night Changes","One Direction",2.34,"Pop","Pop","UK",0,56,2014,82],[0,"High Hopes","Panic! At The Disco",2.32,"Pop Rock","Rock","USA",0,57,2018,191],[0,"Riptide","Vance Joy",2.5,"Indie Folk","Folk/Acoustic","Australia",0,58,2013,131],[0,"Way Down We Go","KALEO",2.29,"Blues Rock","Rock","Iceland",0,59,2016,78],[0,"Heather","Conan Gray",2.26,"Indie Pop","Indie Pop","USA",0,60,2020,86],[0,"Mood","24kGoldn ft. iann dior",2.2,"Pop Punk","Pop","USA",1,61,2020,150],[0,"Photograph","Ed Sheeran",3.45,"Folk Pop","Folk/Acoustic","UK",0,62,2014,96],[0,"Love Yourself","Justin Bieber",2.93,"Acoustic Pop","Folk/Acoustic","Canada",0,63,2015,102],[0,"Without Me","Halsey",2.82,"Pop","Pop","USA",0,64,2018,130],[0,"Something Just Like This","The Chainsmokers & Coldplay",2.9,"EDM/Pop","Electronic","USA/UK",0,65,2017,103],[0,"Positions","Ariana Grande",2.65,"R&B/Pop","R&B/Soul","USA",0,66,2020,144],[0,"Roses","SAINt JHN",3.42,"Hip-Hop","Hip-Hop/Rap","USA",0,67,2016,98],[0,"Thinking Out Loud","Ed Sheeran",2.1,"Soul/R&B","R&B/Soul","UK",0,68,2014,79],[0,"Wrecking Ball","Miley Cyrus",2.08,"Pop Rock","Rock","USA",0,69,2013,72],[0,"golden hour","JVKE",2.68,"Indie Pop","Indie Pop","USA",0,70,2022,98],[0,"Unstoppable","Sia",2.96,"Pop","Pop","Australia",0,71,2016,84],[0,"abcdefu","GAYLE",1.99,"Pop Punk","Pop","USA",1,72,2021,144],[0,"Sunroof","Nicky Youre & Dazy",1.64,"Indie Pop","Indie Pop","USA",0,73,2021,138],[0,"Beautiful Things","Benson Boone",1.4,"Pop Rock","Rock","USA",0,74,2024,97],[0,"middle of the night","Elley Duh\u00e9",2.7,"Pop","Pop","USA",0,75,2022,97],[0,"Savage Love","Jawsh 685 & Jason Derulo",1.86,"Pop","Pop","NZ/USA",0,76,2020,107],[0,"APT.","ROSE & Bruno Mars",1.66,"K-Pop/Pop","K-Pop","South Korea",0,77,2024,145],[0,"Welcome To The Black Parade","My Chemical Romance",1.78,"Alt Rock","Rock","USA",0,78,2006,64],[0,"Iris","Goo Goo Dolls",1.72,"Alt Rock","Rock","USA",0,79,1998,77],[0,"Astronaut In The Ocean","Masked Wolf",1.7,"Hip-Hop","Hip-Hop/Rap","Australia",0,80,2019,145],[0,"Levii's Jeans","Beyonc\u00e9 ft. Post Malone",1.68,"Country/Pop","Country","USA",0,81,2024,106],[0,"Lose Control","Teddy Swims",1.65,"R&B/Soul","R&B/Soul","USA",0,82,2023,90],[0,"Too Sweet","Hozier",1.63,"Indie Folk","Folk/Acoustic","Ireland",0,83,2024,86],[0,"Sign of the Times","Harry Styles",2.05,"Art Rock","Rock","UK",0,84,2017,90],[0,"Adore You","Harry Styles",1.9,"Indie Pop","Indie Pop","UK",0,85,2019,108],[0,"Arcade","Duncan Laurence",1.88,"Indie Pop","Indie Pop","Netherlands",0,86,2019,86],[0,"See You Again","Wiz Khalifa ft. Charlie Puth",1.42,"Hip-Hop/Pop","Hip-Hop/Rap","USA",0,87,2015,80],[0,"Attention","Charlie Puth",1.44,"Pop","Pop","USA",1,88,2017,107],[0,"In The Stars","Benson Boone",1.68,"Pop","Pop","USA",0,89,2023,80],[0,"Kiss Me More","Doja Cat ft. SZA",2.23,"Pop/R&B","R&B/Soul","USA",0,90,2021,115],[0,"End Of Beginning","Djo",1.6,"Indie Rock","Rock","USA",0,91,2022,139],[0,"Ribs","Lorde",1.54,"Indie Pop","Indie Pop","New Zealand",0,92,2013,104],[0,"Lemon Tree","Fools Garden",1.46,"Pop Rock","Rock","Germany",0,93,1996,139],[0,"Bliss","Muse",1.62,"Alt Rock","Rock","UK",0,94,2001,154],[0,"Stumblin' In","Cyril & Violet Skies",1.58,"Pop","Pop","Netherlands",0,95,2023,90],[0,"Electricity","Silk City & Dua Lipa",1.92,"EDM/Pop","Electronic","UK",0,96,2018,143],[0,"Blinding Lights (Remix)","The Weeknd & Rosal\u00eda",1.44,"Synth-Pop","Synth-Pop","Canada/Spain",0,97,2020,171],[0,"Falling For You","Peachy feat. mxmtoon",1.56,"Indie Pop","Indie Pop","USA",0,98,2018,150],[0,"Laugh Now Cry Later","Drake ft. Lil Durk",3.05,"Hip-Hop","Hip-Hop/Rap","Canada",1,99,2020,142],[0,"Shake It Off","Taylor Swift",1.6,"Pop","Pop","USA",0,100,2014,160],[1,"Die With A Smile","Lady Gaga & Bruno Mars",1.7,"Pop","Pop","USA",0,1,2024,120],[1,"APT.","ROSE & Bruno Mars",1.62,"K-Pop/Pop","K-Pop","South Korea",0,2,2024,145],[1,"Espresso","Sabrina Carpenter",1.55,"Pop","Pop","USA",0,3,2024,104],[1,"Please Please Please","Sabrina Carpenter",1.48,"Pop","Pop","USA",0,4,2024,107],[1,"Taste","Sabrina Carpenter",1.41,"Pop","Pop","USA",1,5,2024,117],[1,"Birds Of A Feather","Billie Eilish",1.38,"Indie Pop","Indie Pop","USA",0,6,2024,88],[1,"Not Like Us","Kendrick Lamar",1.35,"Hip-Hop","Hip-Hop/Rap","USA",1,7,2024,101],[1,"Good Luck, Babe!","Chappell Roan",1.29,"Pop","Pop","USA",0,8,2024,131],[1,"Beautiful Things","Benson Boone",1.24,"Pop Rock","Rock","USA",0,9,2024,97],[1,"Lose Control","Teddy Swims",1.2,"R&B/Soul","R&B/Soul","USA",0,10,2023,90],[1,"Too Sweet","Hozier",1.18,"Indie Folk","Folk/Acoustic","Ireland",0,11,2024,86],[1,"Lunch","Billie Eilish",1.15,"Indie Pop","Indie Pop","USA",1,12,2024,96],[1,"Boom Boom Boom Boom","ROSE",1.12,"K-Pop/Pop","K-Pop","South Korea",0,13,2024,140],[1,"Million Dollar Baby","Tommy Richman",1.09,"R&B/Pop","R&B/Soul","USA",1,14,2024,135],[1,"Sticky","Shaboozey",1.07,"Country/Hip-Hop","Hip-Hop/Rap","USA",0,15,2024,93],[1,"A Bar Song (Tipsy)","Shaboozey",1.05,"Country","Country","USA",0,16,2024,96],[1,"I Had Some Help","Post Malone ft. Morgan Wallen",1.03,"Country/Pop","Country","USA",0,17,2024,110],[1,"Flowers","Miley Cyrus",0.98,"Pop","Pop","USA",0,18,2023,118],[1,"Cruel Summer","Taylor Swift",0.96,"Synth-Pop","Synth-Pop","USA",0,19,2019,170],[1,"Fortnight","Taylor Swift ft. Post Malone",0.94,"Indie Pop","Indie Pop","USA",0,20,2024,107],[1,"Levii's Jeans","Beyonc\u00e9 ft. Post Malone",0.92,"Country/Pop","Country","USA",0,21,2024,106],[1,"Texas Hold 'Em","Beyonc\u00e9",0.9,"Country","Country","USA",0,22,2024,87],[1,"Gata Only","FloyyMenor & Cris MJ",0.88,"Reggaeton","Latin","Chile",1,23,2023,105],[1,"Tusa","KAROL G & Nicki Minaj",0.87,"Reggaeton","Latin","Colombia",0,24,2019,130],[1,"Lovin On Me","Jack Harlow",0.85,"Hip-Hop/Pop","Hip-Hop/Rap","USA",0,25,2023,100],[1,"Baile Inolvidable","KAROL G",0.84,"Latin Pop","Latin","Colombia",0,26,2024,100],[1,"LTME Post","Gracie Abrams",0.82,"Indie Pop","Indie Pop","USA",0,27,2024,92],[1,"Bed Chem","Sabrina Carpenter",0.8,"Pop","Pop","USA",1,28,2024,104],[1,"Exes","Tate McRae",0.79,"Pop","Pop","Canada",0,29,2024,128],[1,"Jump","Tyla",0.78,"Afrobeats","Afrobeats","South Africa",0,30,2024,110],[1,"Water","Tyla",0.77,"Afrobeats","Afrobeats","South Africa",0,31,2023,107],[1,"I Can Do It With A Broken Heart","Taylor Swift",0.76,"Synth-Pop","Synth-Pop","USA",0,32,2024,164],[1,"luther","Kendrick Lamar & SZA",0.74,"Hip-Hop/R&B","Hip-Hop/Rap","USA",0,33,2024,76],[1,"WILDFLOWER","Billie Eilish",0.73,"Indie Pop","Indie Pop","USA",0,34,2024,90],[1,"Pink Pony Club","Chappell Roan",0.72,"Synth-Pop","Synth-Pop","USA",0,35,2021,130],[1,"Femininomenon","Chappell Roan",0.71,"Synth-Pop","Synth-Pop","USA",0,36,2023,116],[1,"End Of Beginning","Djo",0.7,"Indie Rock","Rock","USA",0,37,2022,139],[1,"Like That","Kendrick Lamar",0.69,"Hip-Hop","Hip-Hop/Rap","USA",1,38,2024,100],[1,"we can't be friends","Ariana Grande",0.68,"R&B/Pop","R&B/Soul","USA",0,39,2024,72],[1,"Vampire","Olivia Rodrigo",0.67,"Pop Rock","Rock","USA",0,40,2023,91],[1,"Stumblin' In","Cyril & Violet Skies",0.66,"Pop","Pop","Netherlands",0,41,2023,90],[1,"Yellow","Coldplay",0.64,"Alternative","Other","UK",0,42,2000,88],[1,"Pretty Girl","Clairo",0.63,"Indie Pop","Indie Pop","USA",0,43,2017,97],[1,"Running Up That Hill","Kate Bush",0.62,"Art Pop","Pop","UK",0,44,1985,112],[1,"good 4 u","Olivia Rodrigo",0.61,"Pop Punk","Pop","USA",0,45,2021,166],[1,"Shake It Off","Taylor Swift",0.6,"Pop","Pop","USA",0,46,2014,160],[1,"Espresso (Remix)","Sabrina Carpenter & Jimin",0.59,"Pop/K-Pop","K-Pop","USA/S.Korea",0,47,2024,104],[1,"That's So True","Gracie Abrams",0.58,"Indie Pop","Indie Pop","USA",0,48,2024,97],[1,"Bodyguard","Beyonc\u00e9",0.57,"Country","Country","USA",0,49,2024,90],[1,"Azizam","Ed Sheeran",0.56,"Pop/Folk","Folk/Acoustic","UK",0,50,2023,88]]}</script>
+<script>
+(function(){
+  const D = JSON.parse(document.getElementById('data').textContent);
+  const ACCENT = '#e11d48', BAR = '#33415c', BAR2 = '#5c6b85';
+  const F = D.fields;
+  const I = {}; F.forEach((f,i)=>I[f]=i);
+  const state = {d:-1, g:-1, c:-1, e:-1};
+  const CFG = {responsive:true, displayModeBar:false};
+  const FONT = 'system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif';
+
+  function layout(extra){
+    const base = {
+      paper_bgcolor:'rgba(0,0,0,0)', plot_bgcolor:'rgba(0,0,0,0)',
+      font:{family:FONT, size:12, color:'#98a2b6'},
+      margin:{l:44,r:14,t:10,b:34}, showlegend:false,
+      xaxis:{gridcolor:'#1f2839', zeroline:false, linecolor:'#1f2839', tickfont:{color:'#98a2b6',size:11}, automargin:true},
+      yaxis:{gridcolor:'#1f2839', zeroline:false, linecolor:'#1f2839', tickfont:{color:'#98a2b6',size:11}, automargin:true},
+      hoverlabel:{bgcolor:'#121828', bordercolor:'#1f2839', font:{color:'#e9edf5',family:FONT,size:12}},
+      bargap:0.5, hovermode:'closest'
+    };
+    return Object.assign(base, extra||{});
+  }
+
+  const genres = Array.from(new Set(D.rows.map(r=>r[I.gfam]))).sort((a,b)=>a.localeCompare(b));
+  const countries = ['USA','UK','Canada','Other'];
+  const groups = [
+    {key:'d', label:'Dataset', opts:D.datasets},
+    {key:'g', label:'Genre', opts:genres},
+    {key:'c', label:'Country', opts:countries},
+    {key:'e', label:'Explicit', opts:['Clean only','Explicit only']}
+  ];
+  const bar = document.getElementById('filters');
+  groups.forEach(g=>{
+    const wrap = document.createElement('div');
+    wrap.className='fgroup';
+    const lb=document.createElement('span'); lb.className='flabel'; lb.textContent=g.label; wrap.appendChild(lb);
+    [{v:-1,t:'All'}].concat(g.opts.map((o,i)=>({v:i,t:o}))).forEach(o=>{
+      const b=document.createElement('button');
+      b.className='pill'+(state[g.key]===o.v?' active':''); b.type='button';
+      b.textContent=o.t; b.dataset.key=g.key; b.dataset.val=o.v;
+      b.addEventListener('click',()=>{
+        state[g.key]=o.v;
+        bar.querySelectorAll('[data-key="'+g.key+'"]').forEach(el=>el.classList.toggle('active',+el.dataset.val===o.v));
+        render();
+      });
+      wrap.appendChild(b);
+    });
+    bar.appendChild(wrap);
+  });
+
+  function countryOf(r){
+    const c=r[I.country];
+    if(c==='USA'||c==='UK'||c==='Canada') return c;
+    return 'Other';
+  }
+  function match(r, ignore){
+    if(ignore!=='d' && state.d>=0 && r[I.d]!==state.d) return false;
+    if(ignore!=='g' && state.g>=0 && r[I.gfam]!==genres[state.g]) return false;
+    if(ignore!=='c' && state.c>=0 && countryOf(r)!==countries[state.c]) return false;
+    if(ignore!=='e' && state.e>=0 && r[I.explicit]!==state.e) return false;
+    return true;
+  }
+  const fmtB = v => v.toFixed(2)+'B';
+
+  function render(){
+    const rows = D.rows.filter(r=>match(r,null));
+
+    // KPIs
+    document.getElementById('k1').textContent = rows.length.toLocaleString();
+    const dsUsed = new Set(rows.map(r=>r[I.d]));
+    document.getElementById('k1s').textContent = dsUsed.size===2 ? 'both datasets' : (dsUsed.size===1 ? D.datasets[[...dsUsed][0]] : 'nothing selected');
+    const total = rows.reduce((a,r)=>a+r[I.streams],0);
+    document.getElementById('k2').textContent = total.toFixed(1)+'B';
+    document.getElementById('k2s').textContent = dsUsed.size===2 ? 'career totals and 2025 streams mixed' : 'billions of streams';
+    const byArtist = new Map();
+    rows.forEach(r=>byArtist.set(r[I.artist],(byArtist.get(r[I.artist])||0)+r[I.streams]));
+    const top = [...byArtist.entries()].sort((a,b)=>b[1]-a[1])[0];
+    document.getElementById('k3').textContent = top? top[0] : '\u2014';
+    document.getElementById('k3s').textContent = top? fmtB(top[1])+' across '+rows.filter(r=>r[I.artist]===top[0]).length+' song(s)' : 'no songs in view';
+    const expl = rows.filter(r=>r[I.explicit]===1).length;
+    document.getElementById('k4').textContent = rows.length? (expl/rows.length*100).toFixed(0)+'%' : '\u2014';
+    document.getElementById('k4s').textContent = rows.length? expl+' of '+rows.length+' songs flagged explicit' : 'no songs in view';
+
+    if(!rows.length){
+      ['c1','c2','c3','c4','c5'].forEach(function(id){
+        Plotly.react(id,[], layout({showlegend:false,xaxis:{visible:false},yaxis:{visible:false},
+          annotations:[{text:'No songs match these filters',showarrow:false,
+            font:{color:'#98a2b6',size:13},xref:'paper',yref:'paper',x:0.5,y:0.5}]}),CFG);
+      });
+      ['n1','n2','n3','n4','n5'].forEach(function(id){ document.getElementById(id).textContent='No songs match these filters.'; });
+      return;
+    }
+    // 1. genre mix
+    const gc = new Map();
+    rows.forEach(r=>gc.set(r[I.gfam],(gc.get(r[I.gfam])||0)+1));
+    const gs = [...gc.entries()].sort((a,b)=>a[1]-b[1]);
+    Plotly.react('c1',[{
+      type:'bar', orientation:'h', x:gs.map(g=>g[1]), y:gs.map(g=>g[0]), cliponaxis:false,
+      marker:{color:gs.map((g,i)=> i===gs.length-1?ACCENT:BAR), line:{width:0}},
+      text:gs.map(g=>String(g[1])), textposition:'outside', textfont:{color:'#98a2b6',size:11},
+      hovertemplate:'%{y}<br>%{x} songs<extra></extra>'
+    }], layout({
+      margin:{l:8,r:40,t:10,b:30}, bargap:0.4,
+      xaxis:{gridcolor:'#1f2839',zeroline:false,linecolor:'#1f2839',tickfont:{color:'#98a2b6',size:11},
+             range:[0, Math.max.apply(null,gs.map(g=>g[1]))*1.15]},
+      yaxis:{gridcolor:'rgba(0,0,0,0)',zeroline:false,linecolor:'#1f2839',tickfont:{color:'#98a2b6',size:11},automargin:true}
+    }),CFG);
+    document.getElementById('n1').textContent = gs.length
+      ? gs[gs.length-1][0]+' leads with '+gs[gs.length-1][1]+' of '+rows.length+' songs in view.'
+      : 'No songs in view.';
+
+    // 2. streams distribution
+    const step = 0.5;
+    const maxS = Math.max.apply(null, rows.map(r=>r[I.streams]).concat([1]));
+    const nB = Math.ceil(maxS/step);
+    const buckets = Array.from({length:nB},(_,i)=>i*step);
+    const labels = buckets.map(b=> b.toFixed(1));
+    const ranges = buckets.map(b=> b.toFixed(1)+'\u2013'+(b+step).toFixed(1)+'B');
+    const series = [0,1].map(d=>{
+      const cnt = buckets.map(()=>0);
+      rows.filter(r=>r[I.d]===d).forEach(r=>{
+        let k=Math.floor(r[I.streams]/step); if(k>=nB) k=nB-1;
+        cnt[k]++;
+      });
+      return cnt;
+    });
+    const shown = [0,1].filter(d=> state.d<0 || state.d===d);
+    Plotly.react('c2', shown.map(d=>({
+      type:'bar', name:D.datasets[d], x:labels, y:series[d], customdata:ranges,
+      marker:{color: d===0?ACCENT:BAR2, line:{width:0}},
+      hovertemplate:'%{customdata} streams<br>'+D.datasets[d]+': %{y} songs<extra></extra>'
+    })), layout({
+      barmode:'stack', bargap:0.25, showlegend: shown.length>1,
+      legend:{orientation:'h', y:1.02, yanchor:'bottom', x:0, font:{color:'#98a2b6',size:11}, bgcolor:'rgba(0,0,0,0)'},
+      margin:{l:40,r:12,t:48,b:46},
+      xaxis:{gridcolor:'rgba(0,0,0,0)',zeroline:false,linecolor:'#1f2839',tickfont:{color:'#98a2b6',size:10},automargin:true,
+             tickangle:0, title:{text:'billions of streams (bucket start)',font:{color:'#98a2b6',size:10}}},
+      yaxis:{gridcolor:'#1f2839',zeroline:false,linecolor:'#1f2839',tickfont:{color:'#98a2b6',size:11},title:{text:'songs',font:{color:'#98a2b6',size:11}}}
+    }),CFG);
+    const med = rows.length? rows.map(r=>r[I.streams]).sort((a,b)=>a-b)[Math.floor(rows.length/2)] : null;
+    document.getElementById('n2').textContent = rows.length
+      ? 'Half the songs in view sit below '+med.toFixed(2)+'B streams; the highest is '+Math.max.apply(null,rows.map(r=>r[I.streams])).toFixed(2)+'B.'
+      : 'No songs in view.';
+
+    // 3. top artists
+    const ar = [...byArtist.entries()].sort((a,b)=>a[1]-b[1]).slice(-10);
+    Plotly.react('c3',[{
+      type:'bar', orientation:'h', x:ar.map(a=>+a[1].toFixed(2)), y:ar.map(a=>a[0]), cliponaxis:false,
+      marker:{color:ar.map((a,i)=> i===ar.length-1?ACCENT:BAR), line:{width:0}},
+      text:ar.map(a=>a[1].toFixed(1)), textposition:'outside', textfont:{color:'#98a2b6',size:10},
+      hovertemplate:'%{y}<br>%{x:.2f}B streams<extra></extra>'
+    }], layout({
+      margin:{l:8,r:46,t:10,b:30}, bargap:0.35,
+      xaxis:{gridcolor:'#1f2839',zeroline:false,linecolor:'#1f2839',tickfont:{color:'#98a2b6',size:11},
+             range:[0, Math.max.apply(null,ar.map(a=>a[1]))*1.16], ticksuffix:'B'},
+      yaxis:{gridcolor:'rgba(0,0,0,0)',zeroline:false,linecolor:'#1f2839',tickfont:{color:'#98a2b6',size:11},automargin:true}
+    }),CFG);
+    document.getElementById('n3').textContent = top
+      ? top[0]+' has the most streams in view at '+fmtB(top[1])+'.'
+      : 'No songs in view.';
+
+    // 4. explicit share by genre
+    const eg = new Map();
+    rows.forEach(r=>{
+      const a = eg.get(r[I.gfam]) || {n:0,e:0};
+      a.n++; if(r[I.explicit]===1) a.e++;
+      eg.set(r[I.gfam],a);
+    });
+    const es = [...eg.entries()].filter(x=>x[1].n>=2).map(([g,a])=>({g:g,pct:a.e/a.n*100,n:a.n,e:a.e})).sort((a,b)=>a.pct-b.pct);
+    Plotly.react('c4',[{
+      type:'bar', orientation:'h', x:es.map(s=>+s.pct.toFixed(1)), y:es.map(s=>s.g), cliponaxis:false,
+      marker:{color:es.map((s,i)=> i===es.length-1?ACCENT:BAR), line:{width:0}},
+      text:es.map(s=>s.pct.toFixed(0)+'%'), textposition:'outside', textfont:{color:'#98a2b6',size:11},
+      customdata:es.map(s=>[s.e,s.n]),
+      hovertemplate:'%{y}<br>%{x:.0f}% explicit (%{customdata[0]} of %{customdata[1]})<extra></extra>'
+    }], layout({
+      margin:{l:8,r:44,t:10,b:30}, bargap:0.4,
+      xaxis:{gridcolor:'#1f2839',zeroline:false,linecolor:'#1f2839',tickfont:{color:'#98a2b6',size:11},
+             range:[0, Math.max.apply(null,es.map(s=>s.pct).concat([10]))*1.25], ticksuffix:'%'},
+      yaxis:{gridcolor:'rgba(0,0,0,0)',zeroline:false,linecolor:'#1f2839',tickfont:{color:'#98a2b6',size:11},automargin:true}
+    }),CFG);
+    document.getElementById('n4').textContent = es.length
+      ? (es[es.length-1].pct>0 ? es[es.length-1].g+' has the highest share at '+es[es.length-1].pct.toFixed(0)+'%.' : 'No explicit songs in the current view.')
+      : 'Not enough songs per genre to compare.';
+
+    // 5. decade comparison (dataset filter ignored)
+    const base = D.rows.filter(r=>match(r,'d'));
+    const decades = [1980,1990,2000,2010,2020];
+    const dlab = decades.map(d=>d+'s');
+    const counts = [0,1].map(ds=>{
+      const tot = base.filter(r=>r[I.d]===ds).length || 1;
+      return decades.map(d=>{
+        const n = base.filter(r=>r[I.d]===ds && r[I.year]>=d && r[I.year]<d+10).length;
+        return +(n/tot*100).toFixed(1);
+      });
+    });
+    Plotly.react('c5',[
+      {type:'bar', name:D.datasets[0], x:dlab, y:counts[0], marker:{color:ACCENT,line:{width:0}},
+       text:counts[0].map(v=>v?v.toFixed(0)+'%':''), textposition:'outside', textfont:{color:'#98a2b6',size:10},
+       hovertemplate:'%{x}<br>'+D.datasets[0]+': %{y:.1f}% of songs<extra></extra>'},
+      {type:'bar', name:D.datasets[1], x:dlab, y:counts[1], marker:{color:BAR2,line:{width:0}},
+       text:counts[1].map(v=>v?v.toFixed(0)+'%':''), textposition:'outside', textfont:{color:'#98a2b6',size:10},
+       hovertemplate:'%{x}<br>'+D.datasets[1]+': %{y:.1f}% of songs<extra></extra>'}
+    ], layout({
+      barmode:'group', bargap:0.4, bargroupgap:0.12, showlegend:true,
+      legend:{orientation:'h', y:1.02, yanchor:'bottom', x:0, font:{color:'#98a2b6',size:11}, bgcolor:'rgba(0,0,0,0)'},
+      margin:{l:44,r:14,t:52,b:34},
+      xaxis:{type:'category', gridcolor:'rgba(0,0,0,0)',zeroline:false,linecolor:'#1f2839',tickfont:{color:'#98a2b6',size:11}},
+      yaxis:{gridcolor:'#1f2839',zeroline:false,linecolor:'#1f2839',tickfont:{color:'#98a2b6',size:11},ticksuffix:'%',
+             range:[0, Math.max.apply(null,counts[0].concat(counts[1]))*1.25]}
+    }),CFG);
+    const y0 = base.filter(r=>r[I.d]===0), y1 = base.filter(r=>r[I.d]===1);
+    const share2020 = ds=>{
+      const t = ds.length||1;
+      return (ds.filter(r=>r[I.year]>=2020).length/t*100);
+    };
+    document.getElementById('n5').textContent = base.length
+      ? 'Released since 2020: '+share2020(y0).toFixed(0)+'% of the all-time 100, '+share2020(y1).toFixed(0)+'% of the Wrapped 50.'
+      : 'No songs in view.';
+  }
+
+  render();
+  window.addEventListener('resize',()=>{ ['c1','c2','c3','c4','c5'].forEach(id=>{ const el=document.getElementById(id); if(el && el.data) Plotly.Plots.resize(el); }); });
+})();
+</script>
+</body>
+</html>
