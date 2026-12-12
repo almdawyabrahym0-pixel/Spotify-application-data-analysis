@@ -23,8 +23,18 @@
   .src{font-size:14px;color:var(--text);text-decoration:none;border-bottom:1px solid var(--line);
     padding-bottom:2px;white-space:nowrap}
   .src:hover{border-color:var(--accent)}
+  .tabs{display:inline-flex;gap:4px;margin:22px 0 0;padding:4px;background:var(--card);
+    border:1px solid var(--line);border-radius:999px}
+  .tab{font:inherit;font-size:13px;line-height:1.2;white-space:nowrap;color:var(--muted);background:transparent;
+    border:none;border-radius:999px;padding:8px 16px;cursor:pointer;transition:background .12s,color .12s}
+  .tab:hover{color:var(--text)}
+  .tab[aria-selected="true"]{background:var(--accent);color:#fff;font-weight:600}
+  .tab:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+  .eyebrow{display:inline-block;font-size:10px;letter-spacing:.08em;text-transform:uppercase;
+    color:var(--accent);border:1px solid rgba(225,29,72,.4);border-radius:999px;padding:1px 7px;
+    margin-right:8px;vertical-align:2px;font-weight:600}
   .filters{display:flex;flex-wrap:wrap;align-items:center;gap:10px 22px;
-    margin:22px 0 16px;padding:13px 16px;background:var(--card);
+    margin:12px 0 16px;padding:13px 16px;background:var(--card);
     border:1px solid var(--line);border-radius:14px}
   .fgroup{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
   .flabel{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.07em;margin-right:2px}
@@ -79,6 +89,8 @@
     </div>
   </header>
 
+  <div class="tabs" id="tabs" role="tablist" aria-label="Dataset"></div>
+
   <div class="filters" id="filters"></div>
 
   <div class="kpis">
@@ -109,16 +121,16 @@
       <p class="note" id="n4">Share of songs in each genre family flagged explicit.</p>
       <div class="chart" id="c4"></div>
     </div>
-    <div class="card span2">
-      <h2>Wrapped 2025 next to the all-time top 100</h2>
-      <p class="note" id="n5">Dataset-level chart: always both datasets, so the Dataset filter does not apply here. Genre, country and explicit filters do.</p>
+    <div class="card span2" id="card5">
+      <h2><span class="eyebrow">Cross-dataset view</span>Wrapped 2025 next to the all-time top 100</h2>
+      <p class="note" id="n5">Cross-dataset view: both datasets plotted together, so this chart appears only on Both. Genre, country and explicit filters apply.</p>
       <div class="chart" id="c5" style="height:280px"></div>
     </div>
   </div>
 
   <footer>
     <b>Basis.</b> Built from <code>Data/top100_clean.csv</code> (100 songs, all-time most streamed), <code>Data/top50_songs_clean.csv</code> (50 songs, Wrapped 2025) and <code>Data/top50_artists_clean.csv</code> (50 artists, Wrapped 2025). The 150 song rows are embedded in the page as JSON; every chart and card is computed in the browser from those rows.
-    <br><b>Two different stream measures.</b> All-time figures are career totals in billions; Wrapped figures are 2025 streams only. They are never added into a like-for-like comparison, and the mixed totals only appear when the dataset filter is on All. Genre families group the primary genre labels (Pop includes Pop Rock, Synth-Pop, Pop Punk, R&amp;B/Pop and similar); exact-label counts in the all-time 100 are Pop 17, Indie Pop 12, Alt Rock 7, Hip-Hop 7. Country uses the recorded artist country label, so "USA/UK" counts as neither USA nor UK. These are descriptions of a public chart dataset, not evidence about what listeners do.
+    <br><b>Two different stream measures.</b> All-time figures are career totals in billions; Wrapped figures are 2025 streams only. They are never added into a like-for-like comparison: the tabs at the top keep the two apart, and on Both the Streams card shows the two measures side by side instead of one combined figure. Genre families group the primary genre labels (Pop includes Pop Rock, Synth-Pop, Pop Punk, R&amp;B/Pop and similar); exact-label counts in the all-time 100 are Pop 17, Indie Pop 12, Alt Rock 7, Hip-Hop 7. Country uses the recorded artist country label, so "USA/UK" counts as neither USA nor UK. These are descriptions of a public chart dataset, not evidence about what listeners do.
   </footer>
 </div>
 
@@ -129,7 +141,13 @@
   const ACCENT = '#e11d48', BAR = '#33415c', BAR2 = '#5c6b85';
   const F = D.fields;
   const I = {}; F.forEach((f,i)=>I[f]=i);
-  const state = {d:-1, g:-1, c:-1, e:-1};
+  const DS = D.datasets;                       // [all-time top 100, Wrapped 2025 top 50]
+  const TABS = [
+    {key:'alltime', label:'All-time top 100', ds:[0]},
+    {key:'wrapped', label:'Wrapped 2025',     ds:[1]},
+    {key:'both',    label:'Both',             ds:[0,1]}
+  ];
+  const state = {tab:'alltime', g:-1, c:-1, e:-1};
   const CFG = {responsive:true, displayModeBar:false};
   const FONT = 'system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif';
   const CHART_IDS = ["c1","c2","c3","c4","c5"];
@@ -158,11 +176,27 @@
   const genres = Array.from(new Set(D.rows.map(r=>r[I.gfam]))).sort((a,b)=>a.localeCompare(b));
   const countries = ['USA','UK','Canada','Other'];
   const groups = [
-    {key:'d', label:'Dataset', opts:D.datasets},
     {key:'g', label:'Genre', opts:genres},
     {key:'c', label:'Country', opts:countries},
     {key:'e', label:'Explicit', opts:['Clean only','Explicit only']}
   ];
+
+  // ---- dataset tabs (segmented control above the filters) ----
+  const tabsEl = document.getElementById('tabs');
+  function paintTabs(){
+    tabsEl.querySelectorAll('[data-tab]').forEach(function(el){
+      el.setAttribute('aria-selected', String(el.dataset.tab===state.tab));
+    });
+  }
+  TABS.forEach(function(t){
+    const b=document.createElement('button');
+    b.className='tab'; b.type='button'; b.setAttribute('role','tab');
+    b.textContent=t.label; b.dataset.tab=t.key;
+    b.setAttribute('aria-selected', String(state.tab===t.key));
+    b.addEventListener('click',function(){ state.tab=t.key; paintTabs(); render(); });
+    tabsEl.appendChild(b);
+  });
+
   const bar = document.getElementById('filters');
   groups.forEach(g=>{
     const wrap = document.createElement('div');
@@ -185,7 +219,8 @@
   const resetBtn=document.createElement('button');
   resetBtn.className='reset'; resetBtn.type='button'; resetBtn.textContent='Reset filters';
   resetBtn.addEventListener('click',function(){
-    Object.keys(state).forEach(function(k){ state[k]=-1; });
+    state.tab='alltime'; state.g=-1; state.c=-1; state.e=-1;
+    paintTabs();
     bar.querySelectorAll('[data-key]').forEach(function(el){ el.classList.toggle('active',+el.dataset.val===-1); });
     render();
   });
@@ -196,30 +231,63 @@
     if(c==='USA'||c==='UK'||c==='Canada') return c;
     return 'Other';
   }
-  function match(r, ignore){
-    if(ignore!=='d' && state.d>=0 && r[I.d]!==state.d) return false;
-    if(ignore!=='g' && state.g>=0 && r[I.gfam]!==genres[state.g]) return false;
-    if(ignore!=='c' && state.c>=0 && countryOf(r)!==countries[state.c]) return false;
-    if(ignore!=='e' && state.e>=0 && r[I.explicit]!==state.e) return false;
+  function match(r){
+    if(state.g>=0 && r[I.gfam]!==genres[state.g]) return false;
+    if(state.c>=0 && countryOf(r)!==countries[state.c]) return false;
+    if(state.e>=0 && r[I.explicit]!==state.e) return false;
     return true;
   }
   const fmtB = v => v.toFixed(2)+'B';
+  const tabOf = k => TABS.filter(t=>t.key===k)[0];
 
   function render(){
-    const rows = D.rows.filter(r=>match(r,null));
+    const tab = tabOf(state.tab);
+    const inTab = D.rows.filter(r=>tab.ds.indexOf(r[I.d])>=0);
+    const rows = inTab.filter(r=>match(r));
+    const single = tab.ds.length===1;
+    const card5 = document.getElementById('card5');
 
     // KPIs
     document.getElementById('k1').textContent = rows.length.toLocaleString();
-    const dsUsed = new Set(rows.map(r=>r[I.d]));
-    document.getElementById('k1s').textContent = dsUsed.size===2 ? 'both datasets' : (dsUsed.size===1 ? D.datasets[[...dsUsed][0]] : 'nothing selected');
-    const total = rows.reduce((a,r)=>a+r[I.streams],0);
-    document.getElementById('k2').textContent = total.toFixed(1)+'B';
-    document.getElementById('k2s').textContent = dsUsed.size===2 ? 'career totals and 2025 streams mixed' : 'billions of streams';
-    const byArtist = new Map();
-    rows.forEach(r=>byArtist.set(r[I.artist],(byArtist.get(r[I.artist])||0)+r[I.streams]));
-    const top = [...byArtist.entries()].sort((a,b)=>b[1]-a[1])[0];
-    document.getElementById('k3').textContent = top? top[0] : '\u2014';
-    document.getElementById('k3s').textContent = top? fmtB(top[1])+' across '+rows.filter(r=>r[I.artist]===top[0]).length+' song(s)' : 'no songs in view';
+    const c0 = rows.filter(r=>r[I.d]===0).length, c1 = rows.filter(r=>r[I.d]===1).length;
+    document.getElementById('k1s').textContent = single ? DS[tab.ds[0]]
+      : c0+' all-time + '+c1+' Wrapped 2025';
+
+    const sum = (list) => list.reduce((a,r)=>a+r[I.streams],0);
+    const tot0 = sum(rows.filter(r=>r[I.d]===0)), tot1 = sum(rows.filter(r=>r[I.d]===1));
+    if(single){
+      document.getElementById('k2').textContent = sum(rows).toFixed(1)+'B';
+      document.getElementById('k2s').textContent = tab.ds[0]===0 ? 'career totals, billions' : '2025 streams only, billions';
+    } else {
+      document.getElementById('k2').textContent = tot0.toFixed(1)+'B + '+tot1.toFixed(1)+'B';
+      document.getElementById('k2s').textContent = 'career totals + 2025 streams, shown side by side, never added';
+    }
+
+    const byArtist = [new Map(), new Map()];
+    rows.forEach(r=>{
+      const m = byArtist[r[I.d]];
+      m.set(r[I.artist],(m.get(r[I.artist])||0)+r[I.streams]);
+    });
+    const topIn = (m) => [...m.entries()].sort((a,b)=>b[1]-a[1])[0];
+    const tA = topIn(byArtist[0]), tB = topIn(byArtist[1]);
+    const nSongs = (m) => rows.filter(r=>r[I.artist]===m).length;
+    if(single){
+      const t = tab.ds[0]===0 ? tA : tB;
+      document.getElementById('k3').textContent = t? t[0] : '\u2014';
+      document.getElementById('k3s').textContent = t? fmtB(t[1])+' across '+nSongs(t[0])+' song(s)' : 'no songs in view';
+    } else if(tA && tB){
+      if(tA[0]===tB[0]){
+        document.getElementById('k3').textContent = tA[0];
+        document.getElementById('k3s').textContent = 'leads both: '+fmtB(tA[1])+' career, '+fmtB(tB[1])+' in 2025';
+      } else {
+        document.getElementById('k3').textContent = tA[0];
+        document.getElementById('k3s').textContent = 'career leader ('+fmtB(tA[1])+') \u00b7 2025 leader '+tB[0]+' ('+fmtB(tB[1])+')';
+      }
+    } else {
+      document.getElementById('k3').textContent = '\u2014';
+      document.getElementById('k3s').textContent = 'no songs in view';
+    }
+
     const expl = rows.filter(r=>r[I.explicit]===1).length;
     document.getElementById('k4').textContent = rows.length? (expl/rows.length*100).toFixed(0)+'%' : '\u2014';
     document.getElementById('k4s').textContent = rows.length? expl+' of '+rows.length+' songs flagged explicit' : 'no songs in view';
@@ -232,9 +300,11 @@
       document.getElementById('k3s').textContent='no songs in view';
       document.getElementById('k4s').textContent='no songs in view';
       ['n1','n2','n3','n4','n5'].forEach(function(id){ document.getElementById(id).textContent='No songs match these filters.'; });
+      card5.hidden = state.tab!=='both';
       return;
     }
     CHART_IDS.forEach(clearEmpty);
+
     // 1. genre mix
     const gc = new Map();
     rows.forEach(r=>gc.set(r[I.gfam],(gc.get(r[I.gfam])||0)+1));
@@ -254,14 +324,15 @@
       ? gs[gs.length-1][0]+' leads with '+gs[gs.length-1][1]+' of '+rows.length+' songs in view.'
       : 'No songs in view.';
 
-    // 2. streams distribution
+    // 2. streams distribution, per dataset in the active tab
     const step = 0.5;
     const maxS = Math.max.apply(null, rows.map(r=>r[I.streams]).concat([1]));
-    const nB = Math.ceil(maxS/step);
+    const nB = Math.max(1, Math.ceil(maxS/step));
     const buckets = Array.from({length:nB},(_,i)=>i*step);
     const labels = buckets.map(b=> b.toFixed(1));
     const ranges = buckets.map(b=> b.toFixed(1)+'\u2013'+(b+step).toFixed(1)+'B');
-    const series = [0,1].map(d=>{
+    const present = tab.ds.filter(d=> rows.some(r=>r[I.d]===d));
+    const series = present.map(d=>{
       const cnt = buckets.map(()=>0);
       rows.filter(r=>r[I.d]===d).forEach(r=>{
         let k=Math.floor(r[I.streams]/step); if(k>=nB) k=nB-1;
@@ -269,13 +340,12 @@
       });
       return cnt;
     });
-    const shown = [0,1].filter(d=> state.d<0 || state.d===d);
-    Plotly.react('c2', shown.map(d=>({
-      type:'bar', name:D.datasets[d], x:labels, y:series[d], customdata:ranges,
+    Plotly.react('c2', present.map((d,i)=>({
+      type:'bar', name:DS[d], x:labels, y:series[i], customdata:ranges,
       marker:{color: d===0?ACCENT:BAR2, line:{width:0}},
-      hovertemplate:'%{customdata} streams<br>'+D.datasets[d]+': %{y} songs<extra></extra>'
+      hovertemplate:'%{customdata} streams<br>'+DS[d]+': %{y} songs<extra></extra>'
     })), layout({
-      barmode:'stack', bargap:0.25, showlegend: shown.length>1,
+      barmode: present.length>1?'group':'stack', bargap:0.25, bargroupgap:0.08, showlegend: present.length>1,
       legend:{orientation:'h', y:1.02, yanchor:'bottom', x:0, font:{color:'#98a2b6',size:11}, bgcolor:'rgba(0,0,0,0)'},
       margin:{l:40,r:12,t:48,b:46},
       xaxis:{gridcolor:'rgba(0,0,0,0)',zeroline:false,linecolor:'#1f2839',tickfont:{color:'#98a2b6',size:10},automargin:true,
@@ -283,26 +353,54 @@
       yaxis:{gridcolor:'#1f2839',zeroline:false,linecolor:'#1f2839',tickfont:{color:'#98a2b6',size:11},title:{text:'songs',font:{color:'#98a2b6',size:11}}}
     }),CFG);
     const med = rows.length? rows.map(r=>r[I.streams]).sort((a,b)=>a-b)[Math.floor(rows.length/2)] : null;
-    document.getElementById('n2').textContent = rows.length
+    const medTxt = rows.length
       ? 'Half the songs in view sit below '+med.toFixed(2)+'B streams; the highest is '+Math.max.apply(null,rows.map(r=>r[I.streams])).toFixed(2)+'B.'
       : 'No songs in view.';
+    document.getElementById('n2').textContent = present.length>1
+      ? 'Career totals and 2025 streams side by side, never stacked, because they are different measures. '+medTxt
+      : (present[0]===1 ? '2025 streams only. ' : 'Career totals only. ')+medTxt;
 
     // 3. top artists
-    const ar = [...byArtist.entries()].sort((a,b)=>a[1]-b[1]).slice(-10);
-    Plotly.react('c3',[{
-      type:'bar', orientation:'h', x:ar.map(a=>+a[1].toFixed(2)), y:ar.map(a=>a[0]), cliponaxis:false,
-      marker:{color:ar.map((a,i)=> i===ar.length-1?ACCENT:BAR), line:{width:0}},
-      text:ar.map(a=>a[1].toFixed(1)), textposition:'outside', textfont:{color:'#98a2b6',size:10},
-      hovertemplate:'%{y}<br>%{x:.2f}B streams<extra></extra>'
-    }], layout({
-      margin:{l:8,r:46,t:10,b:30}, bargap:0.35,
-      xaxis:{gridcolor:'#1f2839',zeroline:false,linecolor:'#1f2839',tickfont:{color:'#98a2b6',size:11},
-             range:[0, Math.max.apply(null,ar.map(a=>a[1]))*1.16], ticksuffix:'B'},
-      yaxis:{gridcolor:'rgba(0,0,0,0)',zeroline:false,linecolor:'#1f2839',tickfont:{color:'#98a2b6',size:11},automargin:true}
-    }),CFG);
-    document.getElementById('n3').textContent = top
-      ? top[0]+' has the most streams in view at '+fmtB(top[1])+'.'
-      : 'No songs in view.';
+    if(single){
+      const m = byArtist[tab.ds[0]];
+      const ar = [...m.entries()].sort((a,b)=>a[1]-b[1]).slice(-10);
+      Plotly.react('c3',[{
+        type:'bar', orientation:'h', x:ar.map(a=>+a[1].toFixed(2)), y:ar.map(a=>a[0]), cliponaxis:false,
+        marker:{color:ar.map((a,i)=> i===ar.length-1?ACCENT:BAR), line:{width:0}},
+        text:ar.map(a=>a[1].toFixed(1)), textposition:'outside', textfont:{color:'#98a2b6',size:10},
+        hovertemplate:'%{y}<br>%{x:.2f}B streams<extra></extra>'
+      }], layout({
+        margin:{l:8,r:46,t:10,b:30}, bargap:0.35,
+        xaxis:{gridcolor:'#1f2839',zeroline:false,linecolor:'#1f2839',tickfont:{color:'#98a2b6',size:11},
+               range:[0, Math.max.apply(null,ar.map(a=>a[1]))*1.16], ticksuffix:'B'},
+        yaxis:{gridcolor:'rgba(0,0,0,0)',zeroline:false,linecolor:'#1f2839',tickfont:{color:'#98a2b6',size:11},automargin:true}
+      }),CFG);
+      const top = topIn(m);
+      document.getElementById('n3').textContent = top
+        ? top[0]+' has the most streams in view at '+fmtB(top[1])+'.'
+        : 'No songs in view.';
+    } else {
+      const ranked = [...byArtist[0].entries()].sort((a,b)=>b[1]-a[1]).slice(0,10).reverse();
+      const names = ranked.map(a=>a[0]);
+      const v0 = ranked.map(a=>+a[1].toFixed(2));
+      const v1 = ranked.map(a=>{ const v=byArtist[1].get(a[0]); return v? +v.toFixed(2) : 0; });
+      Plotly.react('c3',[
+        {type:'bar', orientation:'h', name:DS[0], x:v0, y:names, cliponaxis:false,
+         marker:{color:ACCENT, line:{width:0}}, text:v0.map(v=>v.toFixed(1)), textposition:'outside', textfont:{color:'#98a2b6',size:10},
+         hovertemplate:'%{y}<br>'+DS[0]+': %{x:.2f}B career streams<extra></extra>'},
+        {type:'bar', orientation:'h', name:DS[1], x:v1, y:names, cliponaxis:false,
+         marker:{color:BAR2, line:{width:0}},
+         hovertemplate:'%{y}<br>'+DS[1]+': %{x:.2f}B in 2025<extra></extra>'}
+      ], layout({
+        barmode:'group', bargap:0.35, bargroupgap:0.08, showlegend:true,
+        legend:{orientation:'h', y:1.02, yanchor:'bottom', x:0, font:{color:'#98a2b6',size:11}, bgcolor:'rgba(0,0,0,0)'},
+        margin:{l:8,r:46,t:46,b:30},
+        xaxis:{gridcolor:'#1f2839',zeroline:false,linecolor:'#1f2839',tickfont:{color:'#98a2b6',size:11},
+               range:[0, Math.max.apply(null,v0)*1.16], ticksuffix:'B'},
+        yaxis:{gridcolor:'rgba(0,0,0,0)',zeroline:false,linecolor:'#1f2839',tickfont:{color:'#98a2b6',size:11},automargin:true}
+      }),CFG);
+      document.getElementById('n3').textContent = 'Ranked by career streams (top 10). The second bar is the same artist\'s 2025 streams, a separate measure, so the pair is not a sum.';
+    }
 
     // 4. explicit share by genre
     const eg = new Map();
@@ -328,24 +426,31 @@
       ? (es[es.length-1].pct>0 ? es[es.length-1].g+' has the highest share at '+es[es.length-1].pct.toFixed(0)+'%.' : 'No explicit songs in the current view.')
       : 'Not enough songs per genre to compare.';
 
-    // 5. decade comparison (dataset filter ignored)
-    const base = D.rows.filter(r=>match(r,'d'));
+    // 5. cross-dataset view, only on the Both tab
+    if(state.tab!=='both'){
+      card5.hidden = true;
+      Plotly.purge('c5');
+      document.getElementById('c5').innerHTML='';
+      return;
+    }
+    card5.hidden = false;
     const decades = [1980,1990,2000,2010,2020];
     const dlab = decades.map(d=>d+'s');
     const counts = [0,1].map(ds=>{
-      const tot = base.filter(r=>r[I.d]===ds).length || 1;
+      const set = rows.filter(r=>r[I.d]===ds);
+      const tot = set.length || 1;
       return decades.map(d=>{
-        const n = base.filter(r=>r[I.d]===ds && r[I.year]>=d && r[I.year]<d+10).length;
+        const n = set.filter(r=>r[I.year]>=d && r[I.year]<d+10).length;
         return +(n/tot*100).toFixed(1);
       });
     });
     Plotly.react('c5',[
-      {type:'bar', name:D.datasets[0], x:dlab, y:counts[0], marker:{color:ACCENT,line:{width:0}},
+      {type:'bar', name:DS[0], x:dlab, y:counts[0], marker:{color:ACCENT,line:{width:0}},
        text:counts[0].map(v=>v?v.toFixed(0)+'%':''), textposition:'outside', textfont:{color:'#98a2b6',size:10},
-       hovertemplate:'%{x}<br>'+D.datasets[0]+': %{y:.1f}% of songs<extra></extra>'},
-      {type:'bar', name:D.datasets[1], x:dlab, y:counts[1], marker:{color:BAR2,line:{width:0}},
+       hovertemplate:'%{x}<br>'+DS[0]+': %{y:.1f}% of songs<extra></extra>'},
+      {type:'bar', name:DS[1], x:dlab, y:counts[1], marker:{color:BAR2,line:{width:0}},
        text:counts[1].map(v=>v?v.toFixed(0)+'%':''), textposition:'outside', textfont:{color:'#98a2b6',size:10},
-       hovertemplate:'%{x}<br>'+D.datasets[1]+': %{y:.1f}% of songs<extra></extra>'}
+       hovertemplate:'%{x}<br>'+DS[1]+': %{y:.1f}% of songs<extra></extra>'}
     ], layout({
       barmode:'group', bargap:0.4, bargroupgap:0.12, showlegend:true,
       legend:{orientation:'h', y:1.02, yanchor:'bottom', x:0, font:{color:'#98a2b6',size:11}, bgcolor:'rgba(0,0,0,0)'},
@@ -354,14 +459,11 @@
       yaxis:{gridcolor:'#1f2839',zeroline:false,linecolor:'#1f2839',tickfont:{color:'#98a2b6',size:11},ticksuffix:'%',
              range:[0, Math.max.apply(null,counts[0].concat(counts[1]))*1.25]}
     }),CFG);
-    const y0 = base.filter(r=>r[I.d]===0), y1 = base.filter(r=>r[I.d]===1);
-    const share2020 = ds=>{
-      const t = ds.length||1;
-      return (ds.filter(r=>r[I.year]>=2020).length/t*100);
-    };
-    document.getElementById('n5').textContent = base.length
-      ? 'Dataset-level chart, so the Dataset filter does not apply here. Released since 2020: '+share2020(y0).toFixed(0)+'% of the all-time 100, '+share2020(y1).toFixed(0)+'% of the Wrapped 50.'
-      : 'No songs in view.';
+    const y0 = rows.filter(r=>r[I.d]===0), y1 = rows.filter(r=>r[I.d]===1);
+    const share2020 = ds=>{ const t = ds.length||1; return (ds.filter(r=>r[I.year]>=2020).length/t*100); };
+    document.getElementById('n5').textContent =
+      'Cross-dataset view: both datasets plotted together, which is why it only appears on Both. Released since 2020: '
+      +share2020(y0).toFixed(0)+'% of the all-time 100, '+share2020(y1).toFixed(0)+'% of the Wrapped 50. Genre, country and explicit filters apply.';
   }
 
   render();
