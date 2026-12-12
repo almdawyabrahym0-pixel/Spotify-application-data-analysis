@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Spotify Listening Analysis</title>
-<script src="https://cdn.plot.ly/plotly-2.35.2.min.js" charset="utf-8"></script>
+<script src="https://cdn.plot.ly/plotly-basic-2.35.2.min.js" charset="utf-8"></script>
 <style>
   :root{
     --bg:#0a0d14; --card:#121828; --line:#1f2839; --text:#e9edf5; --muted:#98a2b6;
@@ -33,6 +33,11 @@
     transition:border-color .12s,color .12s}
   .pill:hover{color:var(--text);border-color:#2f3d54}
   .pill.active{background:var(--accent);border-color:var(--accent);color:#fff}
+  .reset{font:inherit;font-size:12px;background:none;border:none;color:var(--muted);
+    text-decoration:underline;text-underline-offset:3px;cursor:pointer;padding:8px 0;margin-left:auto}
+  .reset:hover{color:var(--text)}
+  .empty{display:flex;align-items:center;justify-content:center;height:100%;color:var(--muted);
+    font-size:13px;text-align:center;padding:0 10px}
   .kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:16px}
   .kpi{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;min-width:0}
   .kpi .k{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.07em}
@@ -106,7 +111,7 @@
     </div>
     <div class="card span2">
       <h2>Wrapped 2025 next to the all-time top 100</h2>
-      <p class="note" id="n5">Share of each dataset's songs by release decade. The dataset filter is not applied here; the other filters are.</p>
+      <p class="note" id="n5">Dataset-level chart: always both datasets, so the Dataset filter does not apply here. Genre, country and explicit filters do.</p>
       <div class="chart" id="c5" style="height:280px"></div>
     </div>
   </div>
@@ -127,6 +132,15 @@
   const state = {d:-1, g:-1, c:-1, e:-1};
   const CFG = {responsive:true, displayModeBar:false};
   const FONT = 'system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif';
+  const CHART_IDS = ["c1","c2","c3","c4","c5"];
+  function clearEmpty(id){ var e=document.getElementById(id); if(e && e.querySelector('.empty')) e.innerHTML=''; }
+  function emptyCharts(){
+    CHART_IDS.forEach(function(id){
+      var e=document.getElementById(id);
+      Plotly.purge(e);
+      e.innerHTML='<div class="empty">No songs match these filters.</div>';
+    });
+  }
 
   function layout(extra){
     const base = {
@@ -168,6 +182,15 @@
     bar.appendChild(wrap);
   });
 
+  const resetBtn=document.createElement('button');
+  resetBtn.className='reset'; resetBtn.type='button'; resetBtn.textContent='Reset filters';
+  resetBtn.addEventListener('click',function(){
+    Object.keys(state).forEach(function(k){ state[k]=-1; });
+    bar.querySelectorAll('[data-key]').forEach(function(el){ el.classList.toggle('active',+el.dataset.val===-1); });
+    render();
+  });
+  bar.appendChild(resetBtn);
+
   function countryOf(r){
     const c=r[I.country];
     if(c==='USA'||c==='UK'||c==='Canada') return c;
@@ -202,14 +225,16 @@
     document.getElementById('k4s').textContent = rows.length? expl+' of '+rows.length+' songs flagged explicit' : 'no songs in view';
 
     if(!rows.length){
-      ['c1','c2','c3','c4','c5'].forEach(function(id){
-        Plotly.react(id,[], layout({showlegend:false,xaxis:{visible:false},yaxis:{visible:false},
-          annotations:[{text:'No songs match these filters',showarrow:false,
-            font:{color:'#98a2b6',size:13},xref:'paper',yref:'paper',x:0.5,y:0.5}]}),CFG);
-      });
+      emptyCharts();
+      ['k1','k2','k3','k4'].forEach(function(id){ document.getElementById(id).textContent='\u2014'; });
+      document.getElementById('k1s').textContent='no songs in view';
+      document.getElementById('k2s').textContent='no songs in view';
+      document.getElementById('k3s').textContent='no songs in view';
+      document.getElementById('k4s').textContent='no songs in view';
       ['n1','n2','n3','n4','n5'].forEach(function(id){ document.getElementById(id).textContent='No songs match these filters.'; });
       return;
     }
+    CHART_IDS.forEach(clearEmpty);
     // 1. genre mix
     const gc = new Map();
     rows.forEach(r=>gc.set(r[I.gfam],(gc.get(r[I.gfam])||0)+1));
@@ -335,7 +360,7 @@
       return (ds.filter(r=>r[I.year]>=2020).length/t*100);
     };
     document.getElementById('n5').textContent = base.length
-      ? 'Released since 2020: '+share2020(y0).toFixed(0)+'% of the all-time 100, '+share2020(y1).toFixed(0)+'% of the Wrapped 50.'
+      ? 'Dataset-level chart, so the Dataset filter does not apply here. Released since 2020: '+share2020(y0).toFixed(0)+'% of the all-time 100, '+share2020(y1).toFixed(0)+'% of the Wrapped 50.'
       : 'No songs in view.';
   }
 
