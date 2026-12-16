@@ -9,6 +9,9 @@
   :root{
     --bg:#0a0d14; --card:#121828; --line:#1f2839; --text:#e9edf5; --muted:#98a2b6;
     --accent:#e11d48; --bar:#33415c; --bar2:#5c6b85;
+  
+    --brand:#1ED760; --brand-soft:rgba(30,215,96,0.2); --brand-line:rgba(30,215,96,0.55);
+    --brand-edge:rgba(30,215,96,0.22); --brand-rule:rgba(30,215,96,0.55); --brand-edge-hover:rgba(30,215,96,0.45);
   }
   *{box-sizing:border-box}
   html{-webkit-text-size-adjust:100%}
@@ -75,54 +78,81 @@
     .filters{gap:10px 16px;padding:12px}
     .kpi .v{font-size:21px}
   }
+  /* ---- brand on the cards ------------------------------------------------
+     Project mark in every card header and KPI card, brand colour as a hairline.
+     Reusable: set the --brand* custom properties and swap the mark markup. */
+  .card,.kpi{border-color:var(--brand-edge);border-top:2px solid var(--brand-rule)}
+  .card:hover,.kpi:hover{border-color:var(--brand-edge-hover)}
+  .mark{width:13px;height:13px;flex:none;fill:var(--brand);opacity:.8}
+  .card h2{display:flex;align-items:center;justify-content:space-between;gap:10px}
+  .krow{display:flex;align-items:center;justify-content:space-between;gap:8px}
+  .krow>.k,.krow>.kl{flex:1 1 auto;min-width:0}
+  .brandhead{display:flex;flex-wrap:wrap;gap:16px 18px;align-items:flex-start;
+    padding:20px 22px;border-radius:16px;margin:0 0 4px;
+    background:linear-gradient(135deg,var(--brand-soft) 0%,rgba(18,24,40,.94) 62%);
+    border:1px solid var(--brand-line)}
+  .brandmark{flex:none;display:flex;align-items:center;justify-content:center;
+    width:54px;height:54px;border-radius:14px;background:#fff;box-shadow:0 2px 12px rgba(0,0,0,.38)}
+  .brandmark svg{fill:var(--brand);width:29px;height:29px}
+  .brandmark.typo{color:var(--brand);font-weight:700;font-size:15px;letter-spacing:.05em}
+  .brandcopy{flex:1 1 420px;min-width:0}
+  .brandhead h1{margin:0}
+  .brandhead .sub{margin:6px 0 0}
+  .brandhead .src,.brandhead .srclink{margin-left:auto;align-self:flex-start}
+  @media (max-width:560px){
+    .brandhead{padding:16px} .brandmark{width:46px;height:46px;border-radius:12px}
+    .brandhead .src,.brandhead .srclink{margin-left:0}
+  }
 </style>
 </head>
 <body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><symbol id="brandmark" viewBox="0 0 24 24"><path d="M12 0C5.4 0 0 5.4 0 12s5.4 12 12 12 12-5.4 12-12S18.66 0 12 0zm5.521 17.34c-.24.359-.66.48-1.021.24-2.82-1.74-6.36-2.101-10.561-1.141-.418.122-.779-.179-.899-.539-.12-.421.18-.78.54-.9 4.56-1.021 8.52-.6 11.64 1.32.42.18.479.659.301 1.02zm1.44-3.3c-.301.42-.841.6-1.262.3-3.239-1.98-8.159-2.58-11.939-1.38-.479.12-1.02-.12-1.14-.6-.12-.48.12-1.021.6-1.141C9.6 9.9 15 10.561 18.72 12.84c.361.181.54.78.241 1.2zm.12-3.36C15.24 8.4 8.82 8.16 5.16 9.301c-.6.179-1.2-.181-1.38-.721-.18-.601.18-1.2.72-1.381 4.26-1.26 11.28-1.02 15.721 1.621.539.3.719 1.02.419 1.56-.299.421-1.02.599-1.559.3z"/></symbol></svg>
+
 <div class="wrap">
-  <header>
-    <div class="hrow">
-      <div>
+  <!-- brand header card: title, description and the project mark -->
+    <section class="brandhead">
+      <span class="brandmark" aria-hidden="true"><svg viewBox="0 0 24 24" role="img"><path d="M12 0C5.4 0 0 5.4 0 12s5.4 12 12 12 12-5.4 12-12S18.66 0 12 0zm5.521 17.34c-.24.359-.66.48-1.021.24-2.82-1.74-6.36-2.101-10.561-1.141-.418.122-.779-.179-.899-.539-.12-.421.18-.78.54-.9 4.56-1.021 8.52-.6 11.64 1.32.42.18.479.659.301 1.02zm1.44-3.3c-.301.42-.841.6-1.262.3-3.239-1.98-8.159-2.58-11.939-1.38-.479.12-1.02-.12-1.14-.6-.12-.48.12-1.021.6-1.141C9.6 9.9 15 10.561 18.72 12.84c.361.181.54.78.241 1.2zm.12-3.36C15.24 8.4 8.82 8.16 5.16 9.301c-.6.179-1.2-.181-1.38-.721-.18-.601.18-1.2.72-1.381 4.26-1.26 11.28-1.02 15.721 1.621.539.3.719 1.02.419 1.56-.299.421-1.02.599-1.559.3z"/></svg></span>
+      <div class="brandcopy">
         <h1>Spotify Listening Analysis</h1>
         <p class="sub">The all-time top 100 most-streamed songs and the 2025 Wrapped top 50, compared on genre, geography, streams and explicit share.</p>
       </div>
       <a class="src" href="https://github.com/almdawyabrahym0-pixel/Spotify-application-data-analysis" target="_blank" rel="noopener">Source data &rarr;</a>
-    </div>
-  </header>
+    </section>
 
   <div class="tabs" id="tabs" role="tablist" aria-label="Dataset"></div>
 
   <div class="filters" id="filters"></div>
 
   <div class="kpis">
-    <div class="kpi"><div class="k">Songs in view</div><div class="v" id="k1">&mdash;</div><div class="s" id="k1s">&nbsp;</div></div>
-    <div class="kpi"><div class="k">Streams in view</div><div class="v" id="k2">&mdash;</div><div class="s" id="k2s">&nbsp;</div></div>
-    <div class="kpi"><div class="k">Most-streamed artist</div><div class="v" id="k3">&mdash;</div><div class="s" id="k3s">&nbsp;</div></div>
-    <div class="kpi"><div class="k">Explicit share</div><div class="v" id="k4">&mdash;</div><div class="s" id="k4s">&nbsp;</div></div>
+    <div class="kpi"><div class="krow"><div class="k">Songs in view</div><svg class="mark" aria-hidden="true"><use href="#brandmark"/></svg></div><div class="v" id="k1">&mdash;</div><div class="s" id="k1s">&nbsp;</div></div>
+    <div class="kpi"><div class="krow"><div class="k">Streams in view</div><svg class="mark" aria-hidden="true"><use href="#brandmark"/></svg></div><div class="v" id="k2">&mdash;</div><div class="s" id="k2s">&nbsp;</div></div>
+    <div class="kpi"><div class="krow"><div class="k">Most-streamed artist</div><svg class="mark" aria-hidden="true"><use href="#brandmark"/></svg></div><div class="v" id="k3">&mdash;</div><div class="s" id="k3s">&nbsp;</div></div>
+    <div class="kpi"><div class="krow"><div class="k">Explicit share</div><svg class="mark" aria-hidden="true"><use href="#brandmark"/></svg></div><div class="v" id="k4">&mdash;</div><div class="s" id="k4s">&nbsp;</div></div>
   </div>
 
   <div class="grid">
     <div class="card">
-      <h2>Songs by genre family</h2>
+      <h2>Songs by genre family<svg class="mark" aria-hidden="true"><use href="#brandmark"/></svg></h2>
       <p class="note" id="n1">Genre families group the primary labels; Pop alone is 17 of the all-time 100.</p>
       <div class="chart" id="c1"></div>
     </div>
     <div class="card">
-      <h2>How streams are spread</h2>
+      <h2>How streams are spread<svg class="mark" aria-hidden="true"><use href="#brandmark"/></svg></h2>
       <p class="note" id="n2">Songs per half-billion-stream bucket, stacked by dataset.</p>
       <div class="chart" id="c2"></div>
     </div>
     <div class="card">
-      <h2>Top 10 artists by streams</h2>
+      <h2>Top 10 artists by streams<svg class="mark" aria-hidden="true"><use href="#brandmark"/></svg></h2>
       <p class="note" id="n3">Summed within the current filters.</p>
       <div class="chart" id="c3"></div>
     </div>
     <div class="card">
-      <h2>Explicit share by genre</h2>
+      <h2>Explicit share by genre<svg class="mark" aria-hidden="true"><use href="#brandmark"/></svg></h2>
       <p class="note" id="n4">Share of songs in each genre family flagged explicit.</p>
       <div class="chart" id="c4"></div>
     </div>
     <div class="card span2" id="card5">
-      <h2><span class="eyebrow">Cross-dataset view</span>Wrapped 2025 next to the all-time top 100</h2>
+      <h2><span><span class="eyebrow">Cross-dataset view</span>Wrapped 2025 next to the all-time top 100</span><svg class="mark" aria-hidden="true"><use href="#brandmark"/></svg></h2>
       <p class="note" id="n5">Cross-dataset view: both datasets plotted together, so this chart appears only on Both. Genre, country and explicit filters apply.</p>
       <div class="chart" id="c5" style="height:280px"></div>
     </div>
