@@ -30,6 +30,10 @@ The web version opens on **All-time top 100**. The tabs switch the whole page be
 
 `Scripts/spotify.ipynb` cleans the three raw files in `Data/` in pandas and exports `top100_clean.csv`, `top50_artists_clean.csv` and `top50_songs_clean.csv`; `Scripts/Spotify_Query.sql` builds the three SQL Server views with the engineered KPIs (`years_since_release`, `streams_per_year_index`, `loyalty_ratio`, `chart_performance_level`); `Dashboard/Spotify_dashboard.xlsx` is the Excel dashboard with slicers for region, genre and release timeline; `index.html` renders the web version, with tabs for the all-time top 100, the 2025 Wrapped top 50 and a combined view.
 
+### Data source and limits
+
+The repository does not record where the three files in `Data/` came from: there is no publisher, no link and no date for the all-time snapshot. The files themselves are small and complete, 100 all-time songs, the 2025 Wrapped top 50 songs and the top 50 artists, with no missing values. Streams are stored in billions rounded to two decimals per song, so any total, including the 252.46 billion across the all-time 100, is a sum of rounded figures. The derived measures (`years_since_release`, `streams_per_year_index`, `loyalty_ratio`, `chart_performance_level`) are calculated in SQL rather than supplied with the data, and the artist monthly-listener figure is a March 2026 snapshot. The all-time list counts career streams while Wrapped counts 2025 only, so the two are compared side by side and never added, and chart membership is not a measure of market share.
+
 <p align="center">
   <a href="https://github.com/almdawyabrahym0-pixel/Spotify-application-data-analysis"><img src="https://img.shields.io/badge/Repository-121828?style=for-the-badge&logo=github&logoColor=white" alt="Repository" /></a>
   <a href="https://almdawyabrahym0-pixel.github.io/Spotify-application-data-analysis/"><img src="https://img.shields.io/badge/Live_dashboard-e11d48?style=for-the-badge&logo=githubpages&logoColor=white" alt="Live dashboard" /></a>
