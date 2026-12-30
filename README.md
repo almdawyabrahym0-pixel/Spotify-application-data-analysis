@@ -13,6 +13,40 @@
   <a href="https://almdawyabrahym0-pixel.github.io/Spotify-application-data-analysis/"><img src="https://img.shields.io/badge/Live_dashboard-e11d48?style=for-the-badge&logo=githubpages&logoColor=white" alt="Live dashboard" /></a>
 </p>
 
+## Architecture
+
+<p align="center">
+  <img src="docs/ARCHITECTURE.svg" alt="Spotify analysis architecture: three raw CSVs, pandas cleaning notebook, three cleaned CSVs, SQL Server views, Excel dashboard and static page" width="100%" />
+</p>
+
+The three snapshots are small and clean, so the work is in the comparisons: genre, geography, streams and explicit share, all-time against 2025 Wrapped. The two lists measure different things and are shown side by side, never added together.
+
+## Dashboard
+
+<p align="center">
+  <a href="https://almdawyabrahym0-pixel.github.io/Spotify-application-data-analysis/"><img src="Dashboard/Screens/web_overview.png" alt="Spotify dashboard, live page: songs by genre family and how streams are spread" width="100%" /></a>
+</p>
+<p align="center">
+  <img src="Dashboard/Screens/web_detail.png" alt="Spotify dashboard, live page: top artists by streams and explicit share by genre" width="100%" />
+</p>
+<p align="center"><sub>Screenshots captured from the live page on 30 December 2026, 2400 px wide.</sub></p>
+
+## Running it from zero
+
+```bash
+pip install pandas jupyter
+jupyter notebook Scripts/spotify.ipynb
+```
+
+The full walkthrough, including the data step and the SQL Server load, is in
+[`docs/RUNBOOK.md`](docs/RUNBOOK.md).
+
+## Documentation
+
+- [`docs/DATA_SOURCE.md`](docs/DATA_SOURCE.md) - where the data comes from, its period, size and licence.
+- [`docs/DATA_QUALITY_CHECKS.md`](docs/DATA_QUALITY_CHECKS.md) - every check run against the files, with its result.
+- [`docs/RUNBOOK.md`](docs/RUNBOOK.md) - setup, data, pipeline, SQL load and dashboard rebuild.
+
 <p align="center">
   <a href="https://almdawyabrahym0-pixel.github.io/Spotify-application-data-analysis/"><img src="Dashboard/Screens/Dashboard_overview.png" alt="Spotify listening dashboard: songs by genre family and stream distribution" width="100%" /></a>
 </p>

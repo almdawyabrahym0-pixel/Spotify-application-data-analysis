@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="444" viewBox="0 0 1200 444" font-family="Segoe UI, -apple-system, Helvetica, Arial, sans-serif" role="img" aria-label="Spotify analysis architecture: three raw CSVs, pandas cleaning notebook, three cleaned CSVs, SQL Server views, Excel dashboard and static page">
+<defs>
+<marker id="arw" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#8A97AB"/></marker>
+<linearGradient id="bar" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#1DB954"/><stop offset="1" stop-color="#1DB954" stop-opacity="0.55"/></linearGradient>
+</defs>
+<rect width="1200" height="444" fill="#FFFFFF"/>
+<rect x="0" y="0" width="1200" height="6" fill="url(#bar)"/>
+<text x="22" y="46" font-size="21" font-weight="700" fill="#0F172A">Spotify Listening Analysis</text>
+<text x="22" y="72" font-size="13.5" fill="#5A6779">Three small CSV snapshots, cleaned in pandas, modelled in SQL and reported in Excel and on the web</text>
+<rect x="22.0" y="104" width="212.0" height="150" rx="12" fill="#F6F8FC" stroke="#D5DEEA"/>
+<rect x="22.0" y="104" width="212.0" height="5" rx="2.5" fill="#1DB954" opacity="0.9"/>
+<circle cx="46.0" cy="136" r="12" fill="#1DB954" opacity="0.14"/>
+<text x="46.0" y="141" font-size="12.5" font-weight="700" fill="#1DB954" text-anchor="middle">1</text>
+<text x="66.0" y="141" font-size="15" font-weight="700" fill="#0F172A">Source</text>
+<text x="37.0" y="174" font-size="12.5" fill="#4A5568">3 CSVs: all-time top 100,</text>
+<text x="37.0" y="193" font-size="12.5" fill="#4A5568">2025 Wrapped top 50</text>
+<text x="37.0" y="212" font-size="12.5" fill="#4A5568">songs and top 50 artists</text>
+<line x1="240.0" y1="179.0" x2="252.0" y2="179.0" stroke="#8A97AB" stroke-width="1.6" marker-end="url(#arw)"/>
+<rect x="258.0" y="104" width="212.0" height="150" rx="12" fill="#F6F8FC" stroke="#D5DEEA"/>
+<rect x="258.0" y="104" width="212.0" height="5" rx="2.5" fill="#1DB954" opacity="0.9"/>
+<circle cx="282.0" cy="136" r="12" fill="#1DB954" opacity="0.14"/>
+<text x="282.0" y="141" font-size="12.5" font-weight="700" fill="#1DB954" text-anchor="middle">2</text>
+<text x="302.0" y="141" font-size="15" font-weight="700" fill="#0F172A">Clean</text>
+<text x="273.0" y="174" font-size="12.5" fill="#4A5568">notebook: types and</text>
+<text x="273.0" y="193" font-size="12.5" fill="#4A5568">derived fields, exports</text>
+<text x="273.0" y="212" font-size="12.5" fill="#4A5568">3 cleaned CSVs</text>
+<line x1="476.0" y1="179.0" x2="488.0" y2="179.0" stroke="#8A97AB" stroke-width="1.6" marker-end="url(#arw)"/>
+<rect x="494.0" y="104" width="212.0" height="150" rx="12" fill="#F6F8FC" stroke="#D5DEEA"/>
+<rect x="494.0" y="104" width="212.0" height="5" rx="2.5" fill="#1DB954" opacity="0.9"/>
+<circle cx="518.0" cy="136" r="12" fill="#1DB954" opacity="0.14"/>
+<text x="518.0" y="141" font-size="12.5" font-weight="700" fill="#1DB954" text-anchor="middle">3</text>
+<text x="538.0" y="141" font-size="15" font-weight="700" fill="#0F172A">Model</text>
+<text x="509.0" y="174" font-size="12.5" fill="#4A5568">SQL Server views with</text>
+<text x="509.0" y="193" font-size="12.5" fill="#4A5568">engineered KPIs</text>
+<text x="509.0" y="212" font-size="12.5" fill="#4A5568">(index, loyalty ratio)</text>
+<line x1="712.0" y1="179.0" x2="724.0" y2="179.0" stroke="#8A97AB" stroke-width="1.6" marker-end="url(#arw)"/>
+<rect x="730.0" y="104" width="212.0" height="150" rx="12" fill="#F6F8FC" stroke="#D5DEEA"/>
+<rect x="730.0" y="104" width="212.0" height="5" rx="2.5" fill="#1DB954" opacity="0.9"/>
+<circle cx="754.0" cy="136" r="12" fill="#1DB954" opacity="0.14"/>
+<text x="754.0" y="141" font-size="12.5" font-weight="700" fill="#1DB954" text-anchor="middle">4</text>
+<text x="774.0" y="141" font-size="15" font-weight="700" fill="#0F172A">Report</text>
+<text x="745.0" y="174" font-size="12.5" fill="#4A5568">Excel dashboard with</text>
+<text x="745.0" y="193" font-size="12.5" fill="#4A5568">slicers: region, genre,</text>
+<text x="745.0" y="212" font-size="12.5" fill="#4A5568">release timeline</text>
+<line x1="948.0" y1="179.0" x2="960.0" y2="179.0" stroke="#8A97AB" stroke-width="1.6" marker-end="url(#arw)"/>
+<rect x="966.0" y="104" width="212.0" height="150" rx="12" fill="#F6F8FC" stroke="#D5DEEA"/>
+<rect x="966.0" y="104" width="212.0" height="5" rx="2.5" fill="#1DB954" opacity="0.9"/>
+<circle cx="990.0" cy="136" r="12" fill="#1DB954" opacity="0.14"/>
+<text x="990.0" y="141" font-size="12.5" font-weight="700" fill="#1DB954" text-anchor="middle">5</text>
+<text x="1010.0" y="141" font-size="15" font-weight="700" fill="#0F172A">Serve</text>
+<text x="981.0" y="174" font-size="12.5" fill="#4A5568">static page with three</text>
+<text x="981.0" y="193" font-size="12.5" fill="#4A5568">tabs on GitHub Pages</text>
+<rect x="22" y="288" width="1156" height="96" rx="12" fill="#FBFCFE" stroke="#C7D2E0" stroke-dasharray="5 4"/>
+<text x="40" y="314" font-size="13" font-weight="700" fill="#0F172A">Quality gate</text>
+<text x="40" y="336" font-size="12.5" fill="#4A5568">File-level checks were run on 30 December 2026: 100, 50 and 50 rows, no duplicate rows, no missing values, and every</text>
+<text x="40" y="353" font-size="12.5" fill="#4A5568">derived measure calculated in SQL rather than shipped in the file. Streams are stored in billions rounded to two</text>
+<text x="40" y="370" font-size="12.5" fill="#4A5568">decimals, so totals are sums of rounded figures.</text>
+<text x="22" y="428" font-size="11.5" fill="#7A8699">Built by Ibrahim Al-Maadawi (D.A. HEMA) · diagram checked 30 December 2026</text>
+</svg>
