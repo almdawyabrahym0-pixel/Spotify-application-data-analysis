@@ -1,4 +1,13 @@
-﻿use spotify
+﻿-- REFERENCE DATE ------------------------------------------------------------------
+-- Every "years since" figure in this script is measured against the 2026 snapshot
+-- year (the monthly-listener column is a March 2026 snapshot). It is written as a
+-- literal on purpose so a re-run produces the same numbers; if the data is refreshed,
+-- change 2026 in one place here and in the two expressions below.
+-- loyalty_ratio is defined as followers per 100 monthly listeners
+-- (followers_millions / monthly_listeners_millions_mar2026 * 100), not as a share of
+-- listeners who are followers, and it is only comparable within the same snapshot.
+-- ---------------------------------------------------------------------------------
+use spotify
 go
 
 select *
