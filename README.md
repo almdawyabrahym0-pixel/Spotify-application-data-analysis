@@ -75,11 +75,7 @@ Every check, with the method and what it does not cover, is in [`docs/DATA_QUALI
 
 The repository does not record where the three files in `Data/` came from: there is no publisher, no link and no date for the all-time snapshot. The files themselves are small and complete, 100 all-time songs, the 2025 Wrapped top 50 songs and the top 50 artists, with no missing values. Streams are stored in billions rounded to two decimals per song, so any total, including the 252.46 billion across the all-time 100, is a sum of rounded figures. The derived measures (`years_since_release`, `streams_per_year_index`, `loyalty_ratio`, `chart_performance_level`) are calculated in SQL rather than supplied with the data, and the artist monthly-listener figure is a March 2026 snapshot. The all-time list counts career streams while Wrapped counts 2025 only, so the two are compared side by side and never added, and chart membership is not a measure of market share.
 
-<p align="center">
-  <a href="https://github.com/almdawyabrahym0-pixel/Spotify-application-data-analysis"><img src="https://img.shields.io/badge/Repository-121828?style=for-the-badge&logo=github&logoColor=white" alt="Repository" /></a>
-  <a href="https://almdawyabrahym0-pixel.github.io/Spotify-application-data-analysis/"><img src="https://img.shields.io/badge/Live_dashboard-e11d48?style=for-the-badge&logo=githubpages&logoColor=white" alt="Live dashboard" /></a>
-  <a href="https://almdawyabrahym0-pixel.github.io/Portfolio/"><img src="https://img.shields.io/badge/Portfolio-0a0d14?style=for-the-badge&logo=googlechrome&logoColor=e11d48" alt="Portfolio" /></a>
-</p>
+
 
 ## Dashboard
 
@@ -118,3 +114,9 @@ The full walkthrough, including the data step and the SQL Server load, is in
 
 Run `python scripts/check_repo.py` to re-check the data and the documentation contract; the same script is
 ready as a GitHub Actions job in `scripts/ci/checks.yml`.
+
+<p align="center">
+  <a href="https://github.com/almdawyabrahym0-pixel/Spotify-application-data-analysis"><img src="https://img.shields.io/badge/Repository-121828?style=for-the-badge&logo=github&logoColor=white" alt="Repository" /></a>
+  <a href="https://almdawyabrahym0-pixel.github.io/Spotify-application-data-analysis/"><img src="https://img.shields.io/badge/Live_dashboard-e11d48?style=for-the-badge&logo=githubpages&logoColor=white" alt="Live dashboard" /></a>
+  <a href="https://almdawyabrahym0-pixel.github.io/Portfolio/"><img src="https://img.shields.io/badge/Portfolio-0a0d14?style=for-the-badge&logo=googlechrome&logoColor=e11d48" alt="Portfolio" /></a>
+</p>
